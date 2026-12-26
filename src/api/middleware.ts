@@ -43,6 +43,8 @@ export function errorHandler(
         res.status(403).json({ error: err.message });
     } else if (err instanceof NotFoundError) {
         res.status(404).json({ error: err.message });
+    } else if ("type" in err && err.type === "entity.parse.failed") {
+        res.status(400).json({ error: "Request body is not valid JSON" });
     } else {
         console.log(err);
         res.status(500).json({ error: "Something went wrong on our end"})
