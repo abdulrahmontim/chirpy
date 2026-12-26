@@ -1,10 +1,17 @@
 import express, { type Express, type Request, type Response } from "express";
+import postgres from "postgres";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { drizzle } from "drizzle-orm/postgres-js";
+
 import { config } from "./config.js";
 import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
 import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api/middleware.js";
 import { handlerChirpsValidate } from "./api/validate.js";
 
+
+const migrationClient = postgres(config.db.url, { max: 1 });
+await migrate(drizzle(migrationClient), config.db.migrationConfig);
 
 const app: Express = express();
 
