@@ -14,6 +14,11 @@ app.post("/api/validate_chirp", handlerReset);
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 
-app.listen(PORT, () => {
+app.listen(PORT, (error?: Error) => {
+    if (error) {
+        console.error(`Failed to start server on port ${PORT}: ${error.message}`);
+        process.exit(1);
+    }
+
     console.log(`Server is running at http://localhost:${PORT}`);
 })
