@@ -1,5 +1,7 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { config } from "../config.js";
+import { ForbiddenError } from "./errors.js";
+import { resetUsers } from "../db/queries/users.js";
 
 
 export function handlerMetrics(req: Request, res: Response) {
@@ -13,8 +15,15 @@ export function handlerMetrics(req: Request, res: Response) {
         </html>`);
 }
 
-export function handlerReset(req: Request, res: Response) {
-    config.api.fileServerHits = 0;
-    res.write("Hits reset to 0");
-    res.end();
+export async function handlerReset(req: Request, res: Response, next: NextFunction) {
+    try {
+        if (config.api.platform !== "dev") {
+            throw new ForbiddenError("Only available during dev");
+        }
+        config.api.fileServerHits = 0;
+        await resetUsers();
+        res.status(200).send("Hits reset to 0");
+    } catch (err) {
+        next(err);
+    }
 }

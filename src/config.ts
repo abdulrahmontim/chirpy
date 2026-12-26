@@ -12,6 +12,7 @@ type Config = {
 type APIConfig = {
     fileServerHits: number;
     port: number;
+    platform: string;
 };
 
 type DBConfig = {
@@ -33,7 +34,8 @@ const migrationConfig: MigrationConfig = {
 export const config: Config = {
     api: {
         fileServerHits: 0,
-        port: Number(envOrThrow("PORT"))
+        port: Number(envOrThrow("PORT")),
+        platform: envOrThrow("PLATFORM")
     },
     db: {
         url: envOrThrow("DB_URL"),
