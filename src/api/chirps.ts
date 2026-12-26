@@ -36,7 +36,7 @@ export async function handlerChirps(req: Request, res: Response) {
         throw new BadRequestError("User ID is required");
     }
 
-    const user = getUser(userId);
+    const user = await getUser(userId);
     if (!user) {
         throw new BadRequestError("User not found");
     }
