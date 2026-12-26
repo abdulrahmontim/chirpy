@@ -1,7 +1,8 @@
 import express, { type Express, type Request, type Response } from "express";
 import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
-import { middlewareLogResponse, middlewareMetricsInc } from "./api/middleware.js";
+import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api/middleware.js";
+
 
 const app: Express = express();
 const PORT = 8080;
@@ -13,6 +14,8 @@ app.get("/api/healthz", handlerReadiness);
 app.post("/api/validate_chirp", handlerReset);
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
+
+app.use(errorHandler);
 
 app.listen(PORT, (error?: Error) => {
     if (error) {

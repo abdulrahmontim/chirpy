@@ -1,5 +1,11 @@
 import { type Response, type Request, type NextFunction } from "express";
 import { config } from "../config.js";
+import {
+  BadRequestError,
+  UnauthorizedError,
+  ForbiddenError,
+  NotFoundError,
+} from "./errors.js";
 
 
 export const middlewareLogResponse = (req: Request, res: Response, next: NextFunction): void => {
@@ -21,4 +27,24 @@ export function middlewareMetricsInc(
 ) {
     config.fileServerHits++;
     next();
+}
+
+export function errorHandler(
+    err: Error,
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    if (err instanceof BadRequestError) {
+        res.status(400).json({ error: err.message });
+    } else if (err instanceof UnauthorizedError) {
+        res.status(401).json({ error: err.message });
+    } else if (err instanceof ForbiddenError) {
+        res.status(403).json({ error: err.message });
+    } else if (err instanceof NotFoundError) {
+        res.status(404).json({ error: err.message });
+    } else {
+        console.log(err);
+        res.status(500).json({ error: "Something went wrong on our end"})
+    }
 }
