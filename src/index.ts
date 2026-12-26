@@ -1,4 +1,5 @@
 import express, { type Express, type Request, type Response } from "express";
+import { config } from "./config.js";
 import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
 import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api/middleware.js";
@@ -6,7 +7,6 @@ import { handlerChirpsValidate } from "./api/validate.js";
 
 
 const app: Express = express();
-const PORT = 8080;
 
 app.use("/app", middlewareMetricsInc, express.static("./src/app"));
 app.use(middlewareLogResponse);
@@ -19,11 +19,11 @@ app.post("/admin/reset", handlerReset);
 
 app.use(errorHandler);
 
-app.listen(PORT, (error?: Error) => {
+app.listen(config.api.port, (error?: Error) => {
     if (error) {
-        console.error(`Failed to start server on port ${PORT}: ${error.message}`);
+        console.error(`Failed to start server on port ${config.api.port}: ${error.message}`);
         process.exit(1);
     }
 
-    console.log(`Server is running at http://localhost:${PORT}`);
+    console.log(`Server is running at http://localhost:${config.api.port}`);
 })
