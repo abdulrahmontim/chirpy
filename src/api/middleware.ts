@@ -1,4 +1,6 @@
 import { type Response, type Request, type NextFunction } from "express";
+import { config } from "../config.js";
+
 
 export const middlewareLogResponse = (req: Request, res: Response, next: NextFunction): void => {
     res.on("finish", () => {
@@ -12,3 +14,11 @@ export const middlewareLogResponse = (req: Request, res: Response, next: NextFun
     next();
 }
 
+export function middlewareMetricsInc(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    config.fileServerHits++;
+    next();
+}
