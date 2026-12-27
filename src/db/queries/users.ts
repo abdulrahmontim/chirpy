@@ -19,3 +19,8 @@ export async function getUser(userId: string) {
   const [user] = await db.select().from(users).where(eq(users.id, userId));
   return user;
 }
+
+export async function getUserByEmail(email: string) {
+  const [user] = await db.select().from(users).where(eq(users.email, email))
+  return user;
+}

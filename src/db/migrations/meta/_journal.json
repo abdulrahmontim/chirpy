@@ -15,6 +15,13 @@
       "when": 1798325615412,
       "tag": "0001_unknown_gravity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798361543931,
+      "tag": "0002_military_marvel_boy",
+      "breakpoints": true
     }
   ]
 }
