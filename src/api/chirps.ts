@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { BadRequestError } from "./errors.js";
+import { BadRequestError, NotFoundError } from "./errors.js";
 import { getUser } from "../db/queries/users.js";
 import { NewChirp } from "../db/schema.js";
-import { createChirp } from "../db/queries/chirps.js";
+import { createChirp, getAllChirps, getChirp } from "../db/queries/chirps.js";
 
 
 export function _validateChirp(body: string): string {
@@ -54,4 +54,24 @@ export async function handlerChirps(req: Request, res: Response) {
         createdAt: newChirp.createdAt,
         updatedAt: newChirp.updatedAt
     });
+}
+
+export async function handlerGetAllChirps(req: Request, res: Response) {
+    const chirps = await getAllChirps();
+    res.status(200).json(chirps);
+}
+
+export async function handlerGetChirp(req: Request, res: Response) {
+    const chirpId = req.params.chirpId;
+
+    if (!chirpId || typeof chirpId !== "string") {
+        throw new BadRequestError("Chirp ID is required");
+    }
+
+    const chirp = await getChirp(chirpId);
+    if (!chirp) {
+        throw new NotFoundError("Chirp not found");
+    }
+
+    res.status(200).json(chirp);
 }
