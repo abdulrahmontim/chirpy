@@ -49,7 +49,7 @@ export async function handlerLogin(req: Request, res: Response) {
 
     const user = await getUserByEmail(email);
     if (!user) {
-        throw new BadRequestError("Invalid email or password")
+        throw new UnauthorizedError("Incorrect email or password")
     }
 
     const matching = await checkPasswordHash(password, user.hashedPassword);
