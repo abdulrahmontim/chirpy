@@ -3,12 +3,22 @@ import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import { handlerLogin } from "./users.js";
-import { BadRequestError, UnauthorizedError } from "./errors.js";
+import { UnauthorizedError } from "./errors.js";
 import { hashPassword, validateJWT } from "../auth.js";
+import { saveRefreshToken } from "../db/queries/tokens.js";
 import { getUserByEmail } from "../db/queries/users.js";
 
 // Replace the config and database so the tests need no .env file or Postgres
-vi.mock("../config.js", () => ({ config: { jwt: { secret: "test-secret" } } }));
+vi.mock("../config.js", () => ({
+  config: {
+    jwt: {
+      secret: "test-secret",
+      accessTokenExpiryTime: 3600,
+      refreshTokenExpiryTime: 60 * 24 * 60 * 60,
+    },
+  },
+}));
+vi.mock("../db/queries/tokens.js", () => ({ saveRefreshToken: vi.fn() }));
 vi.mock("../db/queries/users.js", () => ({
   createUser: vi.fn(),
   getUser: vi.fn(),
@@ -38,6 +48,9 @@ describe("handlerLogin", () => {
   });
 
   beforeEach(() => {
+    vi.mocked(saveRefreshToken).mockReset().mockImplementation(
+      async (userId, token, expiresAt) => ({ userId, token, expiresAt }) as never
+    );
     vi.mocked(getUserByEmail).mockResolvedValue({
       id: "user-123",
       email: credentials.email,
@@ -53,22 +66,29 @@ describe("handlerLogin", () => {
     expect(body).not.toHaveProperty("hashedPassword");
   });
 
-  it.each([
-    ["default to one hour", undefined, 3600],
-    ["use a shorter requested time", 60, 60],
-    ["cap a longer requested time at one hour", 7200, 3600],
-  ])("should %s for token expiry", async (_case, expiresInSeconds, expected) => {
-    const { body } = await login({ ...credentials, expiresInSeconds });
+  it("should return an access token that lasts one hour", async () => {
+    const { body } = await login(credentials);
 
-    expect(lifetime(body.token)).toBe(expected);
+    expect(lifetime(body.token)).toBe(3600);
   });
 
-  it.each([0, -5, "60"])("should reject an expiry of %j", async (expiresInSeconds) => {
-    await expect(login({ ...credentials, expiresInSeconds })).rejects.toThrow(BadRequestError);
+  it("should save and return a refresh token that lasts 60 days", async () => {
+    const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
+    const before = Date.now();
+    const { body } = await login(credentials);
+    const after = Date.now();
+
+    expect(saveRefreshToken).toHaveBeenCalledTimes(1);
+    const [userId, token, expiresAt] = vi.mocked(saveRefreshToken).mock.calls[0];
+    expect(userId).toBe("user-123");
+    expect(token).toBe(body.refreshToken);
+    expect(expiresAt.getTime()).toBeGreaterThanOrEqual(before + sixtyDaysMs);
+    expect(expiresAt.getTime()).toBeLessThanOrEqual(after + sixtyDaysMs);
   });
 
-  it("should reject a wrong password", async () => {
+  it("should reject a wrong password without saving a refresh token", async () => {
     await expect(login({ ...credentials, password: "wrong" })).rejects.toThrow(UnauthorizedError);
+    expect(saveRefreshToken).not.toHaveBeenCalled();
   });
 
   it("should reject an unknown email", async () => {

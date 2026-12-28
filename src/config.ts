@@ -12,6 +12,8 @@ type Config = {
 
 type JWTConfig = {
     secret: string;
+    accessTokenExpiryTime: number;
+    refreshTokenExpiryTime: number;
 }
 
 type APIConfig = {
@@ -38,7 +40,10 @@ const migrationConfig: MigrationConfig = {
 
 export const config: Config = {
     jwt: {
-        secret: envOrThrow("SECRET")
+        secret: envOrThrow("SECRET"),
+        accessTokenExpiryTime: Number(process.env.ACCESS_TOKEN_EXPIRY_TIME) || 3600,
+        refreshTokenExpiryTime: Number(process.env.REFRESH_TOKEN_EXPIRY_TIME) || 60 * 24 * 60 * 60
+
     },
     api: {
         fileServerHits: 0,

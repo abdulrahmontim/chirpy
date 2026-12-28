@@ -3,6 +3,7 @@ import * as argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import { UnauthorizedError } from "./api/errors.js";
+import crypto from "node:crypto";
 
 
 type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
@@ -67,4 +68,8 @@ export function getBearerToken(req: Request): string {
         throw new UnauthorizedError("Missing authorization header");
     }
     return extractBearerToken(authHeader);
+}
+
+export function makeRefreshToken() {
+    return crypto.randomBytes(32).toString("hex");
 }
