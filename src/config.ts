@@ -5,8 +5,13 @@ process.loadEnvFile()
 
 
 type Config = {
+    jwt: JWTConfig;
     api: APIConfig;
     db: DBConfig;
+}
+
+type JWTConfig = {
+    secret: string;
 }
 
 type APIConfig = {
@@ -32,6 +37,9 @@ const migrationConfig: MigrationConfig = {
 };
 
 export const config: Config = {
+    jwt: {
+        secret: envOrThrow("SECRET")
+    },
     api: {
         fileServerHits: 0,
         port: Number(envOrThrow("PORT")),
@@ -39,6 +47,6 @@ export const config: Config = {
     },
     db: {
         url: envOrThrow("DB_URL"),
-        migrationConfig: migrationConfig
+        migrationConfig: migrationConfig,
     }
 }
