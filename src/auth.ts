@@ -14,6 +14,10 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function checkPasswordHash(password: string, hash: string): Promise<boolean> {
+    if (!hash.startsWith("$argon2")) {
+        return false;
+    }
+
     return await argon2.verify(hash, password);
 }
 
