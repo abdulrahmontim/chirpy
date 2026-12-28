@@ -22,7 +22,7 @@ export async function handlerReset(req: Request, res: Response, next: NextFuncti
         }
         config.api.fileServerHits = 0;
         await resetUsers();
-        res.status(200).send("Hits reset to 0");
+        res.status(200).send("Hits reset to 0 and all users deleted");
     } catch (err) {
         next(err);
     }
