@@ -7,6 +7,9 @@ import { getBearerToken, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 
 
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+
 export function _validateChirp(body: string): string {
     if (!body || typeof body !== "string") {
         throw new BadRequestError("Invalid chirp body");
@@ -68,8 +71,8 @@ export async function handlerGetAllChirps(req: Request, res: Response) {
 export async function handlerGetChirp(req: Request, res: Response) {
     const chirpId = req.params.chirpId;
 
-    if (!chirpId || typeof chirpId !== "string") {
-        throw new BadRequestError("Chirp ID is required");
+    if (typeof chirpId !== "string" || !UUID_PATTERN.test(chirpId)) {
+        throw new BadRequestError("Invalid chirp ID");
     }
 
     const chirp = await getChirp(chirpId);
@@ -83,8 +86,8 @@ export async function handlerGetChirp(req: Request, res: Response) {
 export async function handlerDeleteChirp(req: Request, res: Response) {
     const chirpId = req.params.chirpId;
 
-    if (!chirpId || typeof chirpId !== "string") {
-        throw new BadRequestError("Chirp ID is required");
+    if (typeof chirpId !== "string" || !UUID_PATTERN.test(chirpId)) {
+        throw new BadRequestError("Invalid chirp ID");
     }
 
     const token = getBearerToken(req);
