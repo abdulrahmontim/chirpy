@@ -1,11 +1,12 @@
 import type { Request, Response } from "express";
 import { createUser, getUser, getUserByEmail, updateUser } from "../db/queries/users.js";
 import { NewUser } from "../db/schema.js";
-import { BadRequestError, UnauthorizedError } from "./errors.js";
+import { BadRequestError, ConflictError, UnauthorizedError } from "./errors.js";
 import { hashPassword, checkPasswordHash, makeRefreshToken, getBearerToken } from "../auth.js";
 import { makeJWT, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 import { saveRefreshToken } from "../db/queries/tokens.js";
+import { isUniqueViolation } from "../db/errors.js";
 
 
 type UserResponse = Omit<NewUser, "hashedPassword">;
@@ -27,7 +28,7 @@ export async function handlerUsers(req: Request, res: Response) {
     const user = await createUser({ email, hashedPassword });
 
     if (!user) {
-        throw new Error("Could not create user");
+        throw new ConflictError("Email already registered");
     }
 
     res.status(201).json({
@@ -94,7 +95,16 @@ export async function handlerUsersUpdate(req: Request, res: Response) {
 
     const hashedPassword = await hashPassword(password);
 
-    const updated = await updateUser(userId, { email, hashedPassword });
+    let updated;
+    try {
+        updated = await updateUser(userId, { email, hashedPassword });
+    } catch (err) {
+        if (isUniqueViolation(err)) {
+            throw new ConflictError("Email already registered");
+        }
+        throw err;
+    }
+
     if (!updated) {
         throw new UnauthorizedError("User not found");
     }
