@@ -92,7 +92,7 @@ curl -X POST http://localhost:8080/api/chirps \
 | `POST` | `/api/login` | Log in and get tokens | None |
 | `POST` | `/api/refresh` | Get a new access token | `Bearer <refresh token>` |
 | `POST` | `/api/revoke` | Revoke a refresh token | `Bearer <refresh token>` |
-| `GET` | `/api/chirps?sort=asc` | List chirps | None |
+| `GET` | `/api/chirps` | List chirps | None |
 | `GET` | `/api/chirps/:chirpId` | Get one chirp | None |
 | `POST` | `/api/chirps` | Post a chirp of up to 140 characters | `Bearer <access token>` |
 | `DELETE` | `/api/chirps/:chirpId` | Delete your own chirp | `Bearer <access token>` |
@@ -101,7 +101,7 @@ curl -X POST http://localhost:8080/api/chirps \
 | `GET` | `/admin/metrics` | See how many times `/app` was visited | None |
 | `POST` | `/admin/reset` | Delete all users and reset the visit count (`dev` only) | None |
 
-When listing chirps, set `sort` to `asc` for oldest first or `desc` for newest first. Add `authorId` to see one user's chirps, for example `/api/chirps?sort=desc&authorId=USER_ID`.
+Chirps are listed oldest first. Add `sort=desc` for newest first, or `authorId` to see one user's chirps, for example `/api/chirps?sort=desc&authorId=USER_ID`.
 
 ## Tests
 

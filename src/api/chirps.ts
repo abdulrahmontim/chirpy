@@ -70,7 +70,7 @@ export async function handlerGetAllChirps(req: Request, res: Response) {
         authorId = authorIdQuery;
     }
 
-    let sort = "";
+    let sort = "asc";
     let sortQuery = req.query.sort;
     if (typeof sortQuery === "string") {
         sort = sortQuery;
