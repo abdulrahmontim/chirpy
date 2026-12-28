@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
-import { createUser, getUser, getUserByEmail } from "../db/queries/users.js";
+import { createUser, getUser, getUserByEmail, updateUser } from "../db/queries/users.js";
 import { NewUser } from "../db/schema.js";
 import { BadRequestError, UnauthorizedError } from "./errors.js";
-import { hashPassword, checkPasswordHash, makeRefreshToken } from "../auth.js";
-import { makeJWT } from "../auth.js";
+import { hashPassword, checkPasswordHash, makeRefreshToken, getBearerToken } from "../auth.js";
+import { makeJWT, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 import { saveRefreshToken } from "../db/queries/tokens.js";
 
@@ -81,4 +81,28 @@ export async function handlerLogin(req: Request, res: Response) {
         refreshToken: refreshToken
     } satisfies UserResponse & { token: string, refreshToken: string });
 
+}
+
+export async function handlerUsersUpdate(req: Request, res: Response) {
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.jwt.secret);
+
+    const { email, password } = req.body ?? {};
+    if (!email || !password) {
+        throw new BadRequestError("Email and password is required");
+    }
+
+    const hashedPassword = await hashPassword(password);
+
+    const updated = await updateUser(userId, { email, hashedPassword });
+    if (!updated) {
+        throw new UnauthorizedError("User not found");
+    }
+
+    res.status(200).json({
+        id: updated.id,
+        email: updated.email,
+        createdAt: updated.createdAt,
+        updatedAt: updated.updatedAt
+    } satisfies UserResponse);
 }

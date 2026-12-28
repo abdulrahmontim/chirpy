@@ -7,7 +7,7 @@ import { config } from "./config.js";
 import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
 import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api/middleware.js";
-import { handlerUsers, handlerLogin } from "./api/users.js";
+import { handlerUsers, handlerLogin, handlerUsersUpdate } from "./api/users.js";
 import { handlerChirps, handlerGetAllChirps, handlerGetChirp } from "./api/chirps.js";
 import { handlerRefreshToken, handlerRevokeRefreshToken } from "./api/tokens.js";
 
@@ -23,6 +23,7 @@ app.use(express.json());
 
 app.get("/api/healthz", handlerReadiness);
 app.post("/api/users", handlerUsers);
+app.put("/api/users", handlerUsersUpdate);
 
 app.get("/admin/metrics", handlerMetrics);
 app.get("/api/chirps", handlerGetAllChirps);
