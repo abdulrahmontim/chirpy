@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import type { Request } from "express";
 import { makeJWT, validateJWT } from "./auth.js";
-import { hashPassword, checkPasswordHash, extractBearerToken, getBearerToken } from "./auth.js";
+import { hashPassword, checkPasswordHash, extractBearerToken, getBearerToken, getAPIKey } from "./auth.js";
 import { UnauthorizedError } from "./api/errors.js";
 
 describe("Password Hashing", () => {
@@ -28,6 +28,10 @@ describe("Password Hashing", () => {
   it("should return false when checking password1 against hash2", async () => {
     const result = await checkPasswordHash(password1, hash2);
     expect(result).toBe(false);
+  });
+
+  it("should return false when the stored value is not a hash", async () => {
+    expect(await checkPasswordHash("unset", "unset")).toBe(false);
   });
 });
 
@@ -86,4 +90,20 @@ describe("getBearerToken", () => {
     expect(() => getBearerToken(requestWith())).toThrow(UnauthorizedError);
     expect(() => getBearerToken(requestWith("Basic my-token"))).toThrow(UnauthorizedError);
   });
+});
+
+describe("getAPIKey", () => {
+  const requestWith = (header?: string) =>
+    ({ get: () => header }) as unknown as Request;
+
+  it("should return the key from the Authorization header", () => {
+    expect(getAPIKey(requestWith("ApiKey my-key"))).toBe("my-key");
+  });
+
+  it.each([undefined, "", "ApiKey", "Bearer my-key", "ApiKey my key"])(
+    "should reject the header %j",
+    (header) => {
+      expect(() => getAPIKey(requestWith(header))).toThrow(UnauthorizedError);
+    }
+  );
 });
