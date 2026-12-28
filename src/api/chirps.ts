@@ -7,7 +7,7 @@ import { getBearerToken, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 
 
-const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 
 export function _validateChirp(body: string): string {

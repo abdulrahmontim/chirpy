@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { upgradeToChirpyRed } from "../db/queries/users.js";
 import { NotFoundError, UnauthorizedError } from "./errors.js";
+import { UUID_PATTERN } from "./chirps.js";
 import { getAPIKey } from "../auth.js";
 import { config } from "../config.js";
 
@@ -21,7 +22,7 @@ export async function handlerPolkaWebhook(req: Request, res: Response) {
     }
 
     const userId = data?.userId;
-    if (!userId || typeof userId !== "string") {
+    if (typeof userId !== "string" || !UUID_PATTERN.test(userId)) {
         throw new NotFoundError("Missing or invalid userId in webhook data");
     }
 
