@@ -89,8 +89,13 @@ export async function handlerUsersUpdate(req: Request, res: Response) {
     const userId = validateJWT(token, config.jwt.secret);
 
     const { email, password } = req.body ?? {};
-    if (!email || !password) {
-        throw new BadRequestError("Email and password is required");
+
+    if (!email || typeof email !== "string") {
+        throw new BadRequestError("Email is required")
+    }
+
+    if (!password || typeof password !== "string") {
+        throw new BadRequestError("Password is required")
     }
 
     const hashedPassword = await hashPassword(password);
