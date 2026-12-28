@@ -9,6 +9,7 @@ import { handlerMetrics, handlerReset } from "./api/metrics.js";
 import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api/middleware.js";
 import { handlerUsers, handlerLogin } from "./api/users.js";
 import { handlerChirps, handlerGetAllChirps, handlerGetChirp } from "./api/chirps.js";
+import { handlerRefreshToken, handlerRevokeRefreshToken } from "./api/tokens.js";
 
 
 const migrationClient = postgres(config.db.url, { max: 1 });
@@ -29,6 +30,8 @@ app.get("/api/chirps/:chirpId", handlerGetChirp);
 app.post("/admin/reset", handlerReset);
 app.post("/api/chirps", handlerChirps);
 app.post("/api/login", handlerLogin);
+app.post("/api/refresh", handlerRefreshToken);
+app.post("/api/revoke", handlerRevokeRefreshToken);
 
 app.use(errorHandler);
 
