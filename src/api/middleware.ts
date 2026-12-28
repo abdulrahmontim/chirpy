@@ -48,6 +48,8 @@ export function errorHandler(
         res.status(409).json({ error: err.message });
     } else if ("type" in err && err.type === "entity.parse.failed") {
         res.status(400).json({ error: "Request body is not valid JSON" });
+    } else if ("type" in err && err.type === "entity.too.large") {
+        res.status(413).json({ error: "Request body is too large" });
     } else {
         console.log(err);
         res.status(500).json({ error: "Something went wrong on our end"})

@@ -41,7 +41,7 @@ export async function handlerChirps(req: Request, res: Response) {
         throw new UnauthorizedError("Invalid JWT");
     }
 
-    const cleanedBody = _validateChirp(req.body.body);
+    const cleanedBody = _validateChirp(req.body?.body);
 
     const user = await getUser(userId);
     if (!user) {
