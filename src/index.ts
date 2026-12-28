@@ -14,6 +14,7 @@ import { handlerRefreshToken, handlerRevokeRefreshToken } from "./api/tokens.js"
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
+await migrationClient.end();
 
 const app: Express = express();
 
