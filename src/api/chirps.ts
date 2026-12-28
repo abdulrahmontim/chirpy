@@ -64,7 +64,27 @@ export async function handlerChirps(req: Request, res: Response) {
 }
 
 export async function handlerGetAllChirps(req: Request, res: Response) {
-    const chirps = await getAllChirps();
+    let authorId = "";
+    let authorIdQuery = req.query.authorId;
+    if (typeof authorIdQuery === "string") {
+        authorId = authorIdQuery;
+    }
+
+    let sort = "";
+    let sortQuery = req.query.sort;
+    if (typeof sortQuery === "string") {
+        sort = sortQuery;
+    }
+
+    if (sort !== "asc" && sort !== "desc") {
+        throw new BadRequestError("Invalid sort parameter. Must be 'asc' or 'desc'");
+    }
+
+    if (authorId && !UUID_PATTERN.test(authorId)) {
+        throw new BadRequestError("Invalid authorId");
+    }
+
+    const chirps = await getAllChirps(authorId ? authorId : undefined, sort as "asc" | "desc");
     res.status(200).json(chirps);
 }
 
