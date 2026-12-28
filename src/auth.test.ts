@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { makeJWT, validateJWT } from "./auth.js";
 import { hashPassword, checkPasswordHash, extractBearerToken } from "./auth.js";
-import { BadRequestError } from "./api/errors.js";
+import { UnauthorizedError } from "./api/errors.js";
 
 describe("Password Hashing", () => {
   const password1 = "correctPassword123!";
@@ -65,10 +65,10 @@ describe("extractBearerToken", () => {
     expect(extractBearerToken("  Bearer   my-token  ")).toBe("my-token");
   });
 
-  it("should throw BadRequestError for invalid headers", () => {
-    expect(() => extractBearerToken(undefined)).toThrow(BadRequestError);
-    expect(() => extractBearerToken("")).toThrow(BadRequestError);
-    expect(() => extractBearerToken("Basic my-token")).toThrow(BadRequestError);
-    expect(() => extractBearerToken("Bearer ")).toThrow(BadRequestError);
+  it("should throw UnauthorizedError for invalid headers", () => {
+    expect(() => extractBearerToken(undefined)).toThrow(UnauthorizedError);
+    expect(() => extractBearerToken("")).toThrow(UnauthorizedError);
+    expect(() => extractBearerToken("Basic my-token")).toThrow(UnauthorizedError);
+    expect(() => extractBearerToken("Bearer ")).toThrow(UnauthorizedError);
   });
 });
