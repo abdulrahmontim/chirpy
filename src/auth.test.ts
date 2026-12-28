@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { makeJWT, validateJWT } from "./auth.js";
-import { hashPassword, checkPasswordHash } from "./auth.js";
+import { hashPassword, checkPasswordHash, extractBearerToken } from "./auth.js";
+import { BadRequestError } from "./api/errors.js";
 
 describe("Password Hashing", () => {
   const password1 = "correctPassword123!";
@@ -55,5 +56,19 @@ describe("JWT Functions", () => {
   it("should throw an error for an expired token", () => {
     const expiredToken = makeJWT(userID, -10, secret);
     expect(() => validateJWT(expiredToken, secret)).toThrow();
+  });
+});
+
+describe("extractBearerToken", () => {
+  it("should extract the token from a valid header", () => {
+    expect(extractBearerToken("Bearer my-token")).toBe("my-token");
+    expect(extractBearerToken("  Bearer   my-token  ")).toBe("my-token");
+  });
+
+  it("should throw BadRequestError for invalid headers", () => {
+    expect(() => extractBearerToken(undefined)).toThrow(BadRequestError);
+    expect(() => extractBearerToken("")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("Basic my-token")).toThrow(BadRequestError);
+    expect(() => extractBearerToken("Bearer ")).toThrow(BadRequestError);
   });
 });

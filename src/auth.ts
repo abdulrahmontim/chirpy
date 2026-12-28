@@ -1,7 +1,7 @@
 import * as argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
-import { UnauthorizedError } from "./api/errors.js";
+import { BadRequestError, UnauthorizedError } from "./api/errors.js";
 
 
 type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
@@ -44,4 +44,18 @@ export function validateJWT(tokenString: string, secret: string): string {
     }
 
     return decoded.sub;
+}
+
+export function extractBearerToken(authorization: string | undefined): string {
+    if (!authorization) {
+        throw new BadRequestError("Invalid auth header")
+    }
+
+    const splitAuth = authorization.trim().split(/\s+/);
+    if (splitAuth.length !== 2 || splitAuth[0] !== "Bearer") {
+        throw new BadRequestError("Malformed authorization header");
+    }
+
+    return splitAuth[1];
+
 }
