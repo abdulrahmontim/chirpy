@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
-import { BadRequestError, NotFoundError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
 import { getUser } from "../db/queries/users.js";
 import { NewChirp } from "../db/schema.js";
 import { createChirp, getAllChirps, getChirp } from "../db/queries/chirps.js";
+import { getBearerToken, validateJWT } from "../auth.js";
+import { config } from "../config.js";
 
 
 export function _validateChirp(body: string): string {
@@ -29,12 +31,14 @@ export function _validateChirp(body: string): string {
 export async function handlerChirps(req: Request, res: Response) {
     res.header("Content-Type", "application/json; charset=utf-8");
 
-    const cleanedBody = _validateChirp(req.body.body);
-    const userId = req.body.userId;
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.jwt.secret);
 
     if (!userId || typeof userId !== "string") {
-        throw new BadRequestError("User ID is required");
+        throw new UnauthorizedError("Invalid JWT");
     }
+
+    const cleanedBody = _validateChirp(req.body.body);
 
     const user = await getUser(userId);
     if (!user) {

@@ -1,3 +1,4 @@
+import type { Request } from "express";
 import * as argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
@@ -58,4 +59,12 @@ export function extractBearerToken(authorization: string | undefined): string {
 
     return splitAuth[1];
 
+}
+
+export function getBearerToken(req: Request): string {
+    const authHeader = req.get("Authorization");
+    if (!authHeader) {
+        throw new UnauthorizedError("Missing authorization header");
+    }
+    return extractBearerToken(authHeader);
 }

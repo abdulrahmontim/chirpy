@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
+import type { Request } from "express";
 import { makeJWT, validateJWT } from "./auth.js";
-import { hashPassword, checkPasswordHash, extractBearerToken } from "./auth.js";
+import { hashPassword, checkPasswordHash, extractBearerToken, getBearerToken } from "./auth.js";
 import { UnauthorizedError } from "./api/errors.js";
 
 describe("Password Hashing", () => {
@@ -70,5 +71,19 @@ describe("extractBearerToken", () => {
     expect(() => extractBearerToken("")).toThrow(UnauthorizedError);
     expect(() => extractBearerToken("Basic my-token")).toThrow(UnauthorizedError);
     expect(() => extractBearerToken("Bearer ")).toThrow(UnauthorizedError);
+  });
+});
+
+describe("getBearerToken", () => {
+  const requestWith = (header?: string) =>
+    ({ get: () => header }) as unknown as Request;
+
+  it("should return the token from the Authorization header", () => {
+    expect(getBearerToken(requestWith("Bearer my-token"))).toBe("my-token");
+  });
+
+  it("should throw UnauthorizedError when the header is missing or malformed", () => {
+    expect(() => getBearerToken(requestWith())).toThrow(UnauthorizedError);
+    expect(() => getBearerToken(requestWith("Basic my-token"))).toThrow(UnauthorizedError);
   });
 });
