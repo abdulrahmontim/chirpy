@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError, ForbiddenError } from "./errors.js";
 import { getUser } from "../db/queries/users.js";
 import { NewChirp } from "../db/schema.js";
-import { createChirp, getAllChirps, getChirp } from "../db/queries/chirps.js";
+import { createChirp, getAllChirps, getChirp, deleteChirp } from "../db/queries/chirps.js";
 import { getBearerToken, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 
@@ -78,4 +78,31 @@ export async function handlerGetChirp(req: Request, res: Response) {
     }
 
     res.status(200).json(chirp);
+}
+
+export async function handlerDeleteChirp(req: Request, res: Response) {
+    const chirpId = req.params.chirpId;
+
+    if (!chirpId || typeof chirpId !== "string") {
+        throw new BadRequestError("Chirp ID is required");
+    }
+
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.jwt.secret);
+
+    if (!userId || typeof userId !== "string") {
+        throw new UnauthorizedError("Invalid JWT");
+    }
+
+    const chirp = await getChirp(chirpId);
+    if (!chirp) {
+        throw new NotFoundError("Chirp not found");
+    }
+
+    if (chirp.userId !== userId) {
+        throw new ForbiddenError("You are not authorized to delete this chirp");
+    }
+
+    await deleteChirp(chirpId);
+    res.status(204).send();
 }

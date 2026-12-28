@@ -8,7 +8,7 @@ import { handlerReadiness } from "./api/readiness.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
 import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api/middleware.js";
 import { handlerUsers, handlerLogin, handlerUsersUpdate } from "./api/users.js";
-import { handlerChirps, handlerGetAllChirps, handlerGetChirp } from "./api/chirps.js";
+import { handlerChirps, handlerGetAllChirps, handlerGetChirp, handlerDeleteChirp } from "./api/chirps.js";
 import { handlerRefreshToken, handlerRevokeRefreshToken } from "./api/tokens.js";
 
 
@@ -33,6 +33,7 @@ app.post("/api/chirps", handlerChirps);
 app.post("/api/login", handlerLogin);
 app.post("/api/refresh", handlerRefreshToken);
 app.post("/api/revoke", handlerRevokeRefreshToken);
+app.delete("/api/chirps/:chirpId", handlerDeleteChirp);
 
 app.use(errorHandler);
 
