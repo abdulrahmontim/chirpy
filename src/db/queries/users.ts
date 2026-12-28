@@ -33,3 +33,8 @@ export async function updateUser(userId: string, updates: updateUser) {
   return user;
 
 }
+
+export async function upgradeToChirpyRed(userId: string) {
+  const [user] = await db.update(users).set({ isChirpyRed: true }).where(eq(users.id, userId)).returning();
+  return user;
+}

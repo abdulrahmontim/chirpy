@@ -10,6 +10,7 @@ import { middlewareLogResponse, middlewareMetricsInc, errorHandler } from "./api
 import { handlerUsers, handlerLogin, handlerUsersUpdate } from "./api/users.js";
 import { handlerChirps, handlerGetAllChirps, handlerGetChirp, handlerDeleteChirp } from "./api/chirps.js";
 import { handlerRefreshToken, handlerRevokeRefreshToken } from "./api/tokens.js";
+import { handlerPolkaWebhook } from "./api/webhooks.js";
 
 
 const migrationClient = postgres(config.db.url, { max: 1 });
@@ -34,6 +35,8 @@ app.post("/api/chirps", handlerChirps);
 app.post("/api/login", handlerLogin);
 app.post("/api/refresh", handlerRefreshToken);
 app.post("/api/revoke", handlerRevokeRefreshToken);
+app.post("/api/polka/webhooks", handlerPolkaWebhook)
+
 app.delete("/api/chirps/:chirpId", handlerDeleteChirp);
 
 app.use(errorHandler);
